@@ -2,6 +2,8 @@
 
 > Guia de referência para profissionais de segurança: como investigadores cruzam dados abertos para identificar autores de golpes e fraudes, quais teorias e raciocínios estão por trás disso, e como transformar essas técnicas em **soluções de defesa**, incluindo ideias concretas para este projeto (Checkup de Segurança).
 >
+> Estudo de caso aplicado: [CASO_LOFYGANG_ANALISE.md](CASO_LOFYGANG_ANALISE.md).
+>
 > Escopo ético: tudo aqui é voltado a investigação defensiva, resposta a incidentes, threat intel e proteção de marca. Investigar pessoas físicas exige base legal (LGPD art. 7º/11, exercício regular de direito, investigação autorizada) e, quando o objetivo é responsabilização, envolvimento de autoridade policial e preservação de prova.
 
 ---
