@@ -1,147 +1,163 @@
-# Estudo de caso: infiltração em comunidade de cibercrime no Discord ("Lofy")
+# Estudo de caso: investigação e infiltração na LofyGang (Discord)
 
-> Base deste estudo:
-> 1. **Descrição do vídeo** "60 dias INFILTRADO no discord dos hackers que HACKEARAM o GOVERNO!" (canal Jansen Moreira), conforme resumo do usuário: infiltração no grupo "Lofy" e o esquema de acesso a chaves/credenciais do governo, mods de Minecraft, carteiras falsas e Discord.
-> 2. **Um frame do vídeo** (Google Maps com a ficha de um comércio e uma avaliação).
-> 3. **Relatórios públicos** sobre a LofyGang (Checkmarx 2022, BleepingComputer, SecurityWeek, The Hacker News/ZenoX 2026, JFrog 2026).
+> **Base:** transcrição automática do vídeo "60 dias INFILTRADO no discord dos hackers que HACKEARAM o GOVERNO!" (canal Jansen Moreira, 15:23), um frame do vídeo e relatórios públicos sobre a LofyGang (Checkmarx, BleepingComputer, SecurityWeek, The Hacker News/ZenoX, JFrog).
 >
-> O vídeo não foi assistido diretamente. Onde algo é **inferência**, está marcado como tal. Guia geral de métodos: [OSINT_ENGENHARIA_SOCIAL_METODOS.md](OSINT_ENGENHARIA_SOCIAL_METODOS.md).
+> **Cuidados:**
+> - A legenda é automática; nomes próprios saem distorcidos ("Loff Gang", "UF Gang" = Lofy Gang; "app.azar" = provavelmente `app.asar`).
+> - Este documento **não reproduz** e-mails, nomes reais ou outros dados pessoais citados no vídeo. Os envolvidos aparecem por papel ("membro A", "fundador").
+> - O que é dedução está marcado como **inferência**.
+>
+> Guia geral de métodos: [OSINT_ENGENHARIA_SOCIAL_METODOS.md](OSINT_ENGENHARIA_SOCIAL_METODOS.md).
 
 ---
 
-## 1. Quem é a LofyGang (o que é público)
+## 1. Resumo do caso
 
-| Ano | Atividade documentada | Fonte |
-|---|---|---|
-| 2021–2022 | ~200 pacotes maliciosos no **npm** (typosquatting e pacotes "úteis" com dependência maliciosa), mais de 50 contas de publicação | Checkmarx, BleepingComputer |
-| 2022 | Roubo de **tokens do Discord**, cartões de crédito, contas de streaming e **Minecraft**; alteração do cliente Discord instalado para capturar cartão no checkout do Nitro | Checkmarx, SecurityWeek |
-| 2022 | Comunidade própria: servidor no Discord, bot "Lofy Boost", tutoriais em vídeo, ferramentas vendidas/divulgadas no GitHub e em fóruns (Cracked.io) | Checkmarx, SecurityWeek |
-| 2026 | Retorno com falso "hack" de Minecraft (**"Slinky"**) que entrega o **LofyStealer/GrabBot**: loader Node.js + payload C++ em memória, C2 hospedado no Brasil | ZenoX via The Hacker News, GBHackers |
-| 2026 | Pacote npm falso (`undici` de imitação) com payload duplo JS + binário nativo | JFrog |
+Uma denúncia sobre um **site de mods de Minecraft com tema Hello Kitty** que distribuía malware leva o investigador a:
+1. analisar o malware (infostealer simples);
+2. pivotar do malware para o **site**, do site para o **WHOIS** e do WHOIS para um **e-mail**;
+3. do e-mail para um **username recorrente**, dele para o **GitHub** e daí para a organização **LofyGang**;
+4. de um vídeo musical publicado por membros para a lista de **apelidos**, do fundador para **GitHub, Roblox, TikTok, Zone-H, Instagram e MEI**;
+5. de um vídeo de "julgamento" no Discord gravado por um membro para **pastas do Windows expostas na tela**, que ligam o grupo ao mod original e a **credenciais de sistemas do governo**;
+6. a entrar no **servidor do Discord** e observar menções constantes a **SISBAJUD, BNMP e RENAJUD**;
+7. a assistir, por dentro, ao pânico do grupo durante uma **operação policial (busca e apreensão)**, seguida da exclusão de servidor, vídeos e redes.
 
-**Leitura:** não é um "grupo hacker de elite". É uma **economia** de baixo custo e alto volume: malware disfarçado de cheat/mod → logs de credenciais → revenda e uso de acessos → monetização via Discord.
+Lição central do próprio vídeo: *"na internet qualquer detalhe pode custar o seu anonimato"*. Nada exigiu técnica avançada; tudo veio de **deslizes repetidos de OPSEC** de um membro.
 
 ---
 
-## 2. A cadeia do esquema (modelo inferido)
+## 2. A cadeia de pivôs, passo a passo
 
-Juntando a descrição do vídeo com o padrão público do grupo e do ecossistema brasileiro de "painéis":
+| # | Entrada | Técnica | Saída | Ferramenta provável / equivalente |
+|---|---|---|---|---|
+| 1 | Denúncia de golpe (ticket no Discord do investigador) | Triagem de denúncia | Site do falso mod | — |
+| 2 | Arquivo do mod | Análise de malware: o mod só **baixava** `test.exe` (por isso passava pelos antivírus); `server.exe` compactado em camadas → `app.asar` (app Electron/Node.js) | Infostealer básico, sem assinatura: rouba senhas, cartões, cookies, histórico | Sandbox (ANY.RUN, Triage), 7-Zip, `npx asar extract`, VirusTotal |
+| 3 | Domínio do site | **WHOIS sem proteção de privacidade** | Nome, endereço, telefone, e-mail | WHOIS/RDAP, histórico (SecurityTrails, WhoisXML) |
+| 4 | Nome do WHOIS | **Hipótese concorrente: laranja?** → decide pivotar pelo **e-mail**, não pelo nome | Evita acusar quem teve os dados usados | ACH (análise de hipóteses concorrentes) |
+| 5 | E-mail | Busca do e-mail na web | Cadastros em lojas, **fóruns de hacking/estelionato**, um **recurso (contestação) defendendo outro domínio derrubado por golpe** (reincidência), **avaliações no Google Maps** | Google, holehe, Epieos/GHunt (Maps) |
+| 6 | Uma conta estudantil ligada ao e-mail | O nome de exibição era o **username invertido** | Descobre o **handle recorrente** usado em tudo | Observação manual |
+| 7 | Handle | Busca simples no Google | Mais contas, incluindo **GitHub** com repositórios suspeitos e **organização "LofyGang"** | Google, Sherlock/Maigret |
+| 8 | Nome do grupo | Pesquisa de fontes abertas (notícias, fóruns, vídeo estrangeiro) | Contexto: grupo já conhecido internacionalmente | Relatórios de threat intel |
+| 9 | Vídeo musical de um membro no YouTube | Assistir até o fim: **créditos/aparições de membros** | Lista de usernames do grupo | — |
+| 10 | Handle do fundador | Busca por username | **Roblox** com histórico de nicks, **TikTok**, **comentário em loja online revelando o estado** | Sherlock/Maigret, histórico de nomes do Roblox |
+| 11 | Handle do fundador | **Zone-H** (arquivo público de defacements) | Vários defaces assinados pelo fundador, pelo membro A e por outros | zone-h.org |
+| 12 | GitHub do fundador | Leitura do perfil | Localização, bio "fundador da gang" (descrita como "grupo de programação"), site, Instagram, e-mail, convite do Discord | GitHub |
+| 13 | Instagram | Leitura do perfil | Diz ser **CEO de um gateway de pagamentos** | — |
+| 14 | Gateway de pagamentos | Consulta de **CNPJ/MEI** | Nome do titular (a razão social de MEI inclui o nome da pessoa). **Hipótese laranja descartada**: o nome bate com nicks antigos do Roblox e do Instagram | Receita Federal / BrasilAPI |
+| 15 | Vídeo achado por um colaborador | Vídeo de "julgamento" (roasting) num servidor parceiro ("V9"), com **doxxing da vítima usando vazamentos governamentais** | Autor do vídeo = membro A (**foto do Discord igual à do Gmail**) | Comparação de avatar / busca reversa de imagem |
+| 16 | Mesmo vídeo | Leitura do **compartilhamento de tela** gravado | Outras contas Discord, **tokens em uso**, **nomes de pastas do Windows**: `LofGov`, `LoginsGov`, `LofClean`, `Steal`, um "AV killer" e a pasta do **mod Hello Kitty** | Pausar quadro a quadro |
+| 17 | Convite do Discord | Entrada com **persona**: questionário de admissão com ameaça ("sua conta do banco pode ser bloqueada") | Aceito horas depois no servidor principal | Sock puppet |
+| 18 | Membros do servidor | Varredura de perfis | Perfis exibindo redes de parceiros. A **namorada de um membro** postava que ele "bloqueava a conta do banco" de quem ela não gostava | Análise de rede social de 2º grau |
+| 19 | Conversas | Observação por semanas (mensagens **apagadas periodicamente**) | Menções e memes sobre **SISBAJUD**, **BNMP**, **RENAJUD**; prints de transferências e "ganhos"; fotos de membro em **viatura da Defesa Civil** | Captura contínua de tela |
+| 20 | Operação policial | Observação em tempo real | Pânico, "limpem as máquinas", fuga para o interior, relato de busca e apreensão; anúncio de encerramento; ligação com o fundador do "V9" (vários grupos cooperando) | — |
+| 21 | Após a operação | — | Servidor excluído, vídeo e música apagados, redes alteradas ou removidas. O site do mod foi denunciado e **derrubado** | Denúncia ao registrar/hospedagem |
+
+### O frame do Maps
+O print mostra a ficha de um comércio local no Google Maps e uma avaliação com gíria do meio. Corresponde ao passo 5: o e-mail do suspeito estava ligado a uma conta Google **ativa e de uso diário**, com avaliações no Maps. Avaliações costumam se concentrar perto de onde a pessoa vive ou circula. O vídeo não diz qual ferramenta foi usada; GHunt e Epieos fazem exatamente esse pivô (e-mail → conta Google → contribuições no Maps).
+
+---
+
+## 3. O esquema do grupo (o que o vídeo mostra + relatórios públicos)
 
 ```
-[Isca]                     [Coleta]                  [Mercado]                    [Monetização]
-Mod/cheat de Minecraft  →  Stealer rouba:          →  Logs vendidos/trocados    →  Contas revendidas
-Pacote npm falso           - tokens do Discord         no Discord/Telegram          (jogos, streaming, Nitro)
-Tutorial no YouTube        - senhas e cookies do      Separação por "valor":     →  Acesso a sistemas do gov
-                             navegador                  .gov.br, bancos, e-mail      (credenciais de servidores)
-                           - carteiras cripto                                     →  "Consultas" de dados pessoais
-                           - sessões ativas                                       →  Documentos/"carteiras" falsos (*)
-                                                                                  →  Golpes com dados obtidos
+[Isca]                         [Coleta]                    [Triagem]                     [Uso / Monetização]
+Site de mod de Minecraft  →    Infostealer (Electron/    →  Pastas "LoginsGov",       →  Acesso (alegado) a SISBAJUD,
+(tema Hello Kitty)             Node.js) rouba senhas,       "LofGov", "Steal":           BNMP, RENAJUD
+Pacotes npm falsos (*)         cookies, cartões, tokens     logs separados por valor  →  Doxxing com dados do governo
+                               do Discord                                              →  Venda de contas roubadas
+                               "AV killer" desliga                                     →  Gateway de pagamento próprio
+                               antivírus                                                   (MEI) (**)
 ```
 
-(*) **Inferência:** "carteiras falsas" pode significar documentos digitais falsificados (CNH, identidade, carteirinha) produzidos com acesso indevido a sistemas, ou carteiras cripto/apps de carteira falsos usados para roubar fundos. O vídeo é quem esclarece qual.
+(*) Vetor documentado nos relatórios de 2022 e 2026, não citado no vídeo.
+(**) **Inferência:** o vídeo anuncia que o gateway seria "muito importante" para entender como eles ganham dinheiro, mas a parte publicada não detalha. Um gateway próprio é uma forma comum de receber pagamentos sem passar por intermediários que fazem análise de fraude.
 
-**"Chaves do gov" (inferência mais provável):** credenciais e cookies de sessão de **servidores públicos** capturados por infostealer no computador pessoal (muitas vezes o mesmo onde o filho joga Minecraft). Com isso, o grupo acessa sistemas governamentais como se fosse o servidor. Esse é o mesmo combustível dos "painéis de consulta" vendidos em Discord e Telegram.
-
-**O ponto mais importante para defesa:** a invasão "do governo" provavelmente **não começa no governo**. Começa num cheat de jogo baixado num computador doméstico compartilhado. O perímetro real é a casa do funcionário.
-
----
-
-## 3. Técnicas de investigação envolvidas
-
-### 3.1 HUMINT virtual (infiltração)
-Infiltração prolongada (60 dias) é **inteligência humana online**, não só OSINT passivo:
-
-| Etapa | O que se faz | Por quê |
+**Sobre os sistemas citados (para dimensionar o risco):**
+| Sistema | O que faz | Impacto de acesso indevido |
 |---|---|---|
-| Persona ("sock puppet") | Conta nova com histórico plausível, linguagem e interesses do meio (jogos, mods) | Comunidades fechadas desconfiam de contas vazias |
-| Aculturação | Aprender gírias, cargos, regras do servidor, quem é "ref" (referência) | Erro de jargão denuncia o infiltrado |
-| Ganho de confiança gradual | Participar sem pressa, fazer perguntas de iniciante, observar | Status em comunidade criminosa vem de tempo e "vouch" (aval) |
-| Mapeamento da hierarquia | Donos, moderadores, vendedores, "staff", clientes | Diamond Model: separar adversário, capacidade e infraestrutura |
-| Coleta contínua | Prints, IDs de usuário, IDs de mensagem, links de convite | Mensagens são apagadas e servidores somem |
-| Saída segura | Encerrar sem revelar métodos e sem expor a si mesmo | Retaliação e doxxing do investigador são reais |
+| **SISBAJUD** (CNJ) | Ordens judiciais de bloqueio, desbloqueio e transferência de valores em contas bancárias; consulta de saldos | Congelar contas de pessoas e empresas; descobrir quanto alguém tem |
+| **BNMP** (CNJ) | Banco Nacional de Medidas Penais e Prisões: mandados de prisão e medidas cautelares | Criar ou sumir com mandados |
+| **RENAJUD** (CNJ/Denatran) | Restrições judiciais sobre veículos em tempo real | Restringir carro de inocente ou liberar carro com restrição |
 
-Limites: **não comprar** produto ilícito, não executar o malware fora de sandbox, não participar de crimes para "ganhar confiança", não acessar contas de terceiros, e entregar o material à polícia ou a canais oficiais. No Brasil a infiltração policial virtual tem regra própria (ECA art. 190-A, Lei 12.850 art. 10-A). Um particular não tem essa cobertura.
+O vídeo deixa claro que o acesso é **alegado** pelo grupo (memes, ostentação, a frase "ser pego com o SISBAJUD logado"). Não há prova pública de uso. As pastas `LoginsGov`/`LofGov` indicam, no mínimo, **credenciais de sistemas governamentais em logs de infostealer**.
 
-### 3.2 OSINT específico de Discord
-| Técnica | Como funciona |
-|---|---|
-| **Snowflake ID → data de criação** | Todo ID (usuário, servidor, mensagem) contém o timestamp: `(id >> 22) + 1420070400000` ms. Mostra quando a conta foi criada e permite ordenar eventos |
-| **Conexões do perfil** | Usuários vinculam Steam, Spotify, GitHub, YouTube, Xbox, Twitch e às vezes deixam visíveis. É ponte direta para identidade |
-| **Reuso de apelido e avatar** | Mesmo nick/foto no Discord, Minecraft (NameMC mostra histórico de nomes e skins), GitHub, npm, YouTube |
-| **Compartilhamento de tela e lives** | Barra de tarefas, nome de usuário do Windows, abas abertas, notificações, caminhos de arquivo (`C:\Users\<nome>\`) |
-| **Áudio em calls** | Sotaque, sons de ambiente, horário, nomes falados |
-| **Bots e infraestrutura** | Bots de venda e de "boost" têm token, host e painel. Painéis web têm domínio, certificado e IP pivotáveis |
-| **Padrão de horário** | Horários de atividade revelam fuso e rotina (escola/trabalho) |
+**Inferência mais provável sobre a origem do acesso:** credenciais ou sessões de servidores públicos, advogados ou serventuários roubadas por infostealer no computador pessoal (o mesmo vetor do mod). A invasão "do governo" começa fora do governo.
 
-### 3.3 O que o frame mostra: Google Maps como rastro pessoal
-O frame exibe o Google Maps com a ficha de um comércio local (delivery) e uma **avaliação** com linguagem do meio ("referência máxima"). Esse é um pivô clássico:
-
-- Toda conta Google tem um **ID interno (Gaia ID)** ligado a e-mail, YouTube, Maps etc.
-- A partir do e-mail, ferramentas como **GHunt** encontram o perfil de **contribuições do Maps** (avaliações, fotos).
-- Avaliações tendem a se **concentrar perto de casa, escola ou trabalho**. Um agrupamento de avaliações em comércios de bairro (delivery, lanchonete, barbearia) estreita muito a região.
-- O texto e a data da avaliação ajudam a confirmar que é a mesma pessoa (gírias iguais às do Discord, horário compatível).
-
-**Insight:** o criminoso protege o Discord, mas usa a **mesma conta Google** para a vida comum. É o "identity bleed" típico: OPSEC forte no ambiente do crime e nenhuma no cotidiano.
-
-### 3.4 Rastreio técnico do malware e da infraestrutura
-| Artefato | Pivô |
-|---|---|
-| Pacotes npm maliciosos | Conta publicadora → e-mail do maintainer → outros pacotes do mesmo autor |
-| Repositório GitHub do "cheat" | Commits trazem nome e e-mail do autor (`git log`), mesmo quando o perfil é falso |
-| Webhook do Discord no código do stealer | Muito usado para exfiltração. O ID do webhook identifica o servidor/canal de destino |
-| C2 no Brasil | IP → hospedagem → outros domínios no mesmo IP, certificados, histórico DNS |
-| Strings em português, caminhos de compilação (PDB), nomes de usuário no build | Atribuição e pivô para outros binários (VirusTotal, MalwareBazaar) |
+**"Carteiras falsas":** não aparece na transcrição do vídeo. Se veio de outro conteúdo, vale checar a fonte.
 
 ---
 
-## 4. Comportamentos do grupo que permitem identificá-lo
+## 4. Raciocínios e boas práticas que o investigador aplicou
 
-1. **Necessidade de marketing:** precisam divulgar (tutoriais, YouTube, GitHub, Discord aberto). Todo canal de divulgação é coleta para o investigador.
-2. **Público-alvo jovem e gamer:** atacantes e vítimas vêm frequentemente do mesmo meio, com OPSEC imatura dos dois lados.
-3. **Status e exibição:** prints de "lucro", painéis e acessos postados para ganhar respeito.
-4. **Reuso de identidade:** mesmo nick em Minecraft, Discord, GitHub e npm ao longo de anos (o grupo opera desde 2021).
-5. **Persistência após exposição:** voltaram em 2026 com a mesma marca ("Lofy") e o mesmo nicho (Minecraft). A marca é ativo comercial, e isso facilita a atribuição.
-6. **Mistura de vida pessoal e operação:** mesma conta Google, mesmo PC, mesmo celular.
+| Prática | Onde aparece | Por que importa |
+|---|---|---|
+| **Mudar de objeto quando o caminho acaba** | "Em vez de olhar o malware, fui olhar o site" | O malware era genérico; a infraestrutura era única |
+| **Hipótese do laranja antes de acusar** | Pivota pelo e-mail, não pelo nome do WHOIS; descarta o laranja só quando nome do MEI + nicks antigos convergem | Evita a maior causa de erro em OSINT |
+| **Distinguir conta descartável de conta pessoal** | E-mail com Maps, lojas, conta estudantil, anos de uso | Conta pessoal é ponte para a identidade |
+| **Detalhe pequeno como chave** | Nome de exibição invertido revelou o handle | Variações (invertido, com números, com "_") são o mesmo identificador |
+| **Corroborar por fontes independentes** | Avatar do Discord = avatar do Gmail; nome do MEI = nicks do Roblox | Uma aresta é hipótese; três independentes é atribuição |
+| **Fontes históricas** | Zone-H, nicks antigos do Roblox | O passado, quando a OPSEC era pior, é onde estão os erros |
+| **Ler a mídia que o alvo produz** | Música no YouTube (lista de membros), vídeo com tela compartilhada (pastas, tokens) | Conteúdo publicado pelo próprio grupo vaza estrutura e ferramentas |
+| **OSINT de segundo grau** | Perfil da namorada revelando atividade | Quem protege a si mesmo raramente controla o que amigos e parceiros postam |
+| **Colaboração** | O colaborador ("Caio") achou o vídeo-chave | Investigação é trabalho em equipe e com revisão cruzada |
+| **Ação de mitigação** | Denunciou o site do mod e ele caiu | O objetivo defensivo (proteger vítimas) vem antes do "pegar o culpado" |
+
+### O que o caso mostra sobre preservação de prova
+Depois da operação, **quase tudo sumiu**: servidor, mensagens, vídeo, música, perfis. O servidor já apagava mensagens periodicamente. Quem não capturou na hora perdeu a evidência. Prática recomendada:
+- capturar com URL, data e hora e hash (SHA-256) no momento em que vê;
+- arquivar páginas públicas (archive.today, Wayback "Save Page Now") e baixar vídeos públicos enquanto estão no ar;
+- registrar IDs do Discord (usuário, mensagem, servidor), que continuam úteis para a polícia pedir dados à plataforma mesmo após a exclusão.
 
 ---
 
-## 5. Lições para defesa (organizações e governo)
+## 5. Comportamentos do grupo que permitiram identificá-lo
 
-| Problema exposto pelo caso | Controle recomendado |
+1. **Reuso do mesmo handle por anos** em GitHub, Roblox, TikTok, Discord, fóruns e Zone-H.
+2. **Conta pessoal usada na operação:** o e-mail do WHOIS era o mesmo do dia a dia (Maps, lojas, escola).
+3. **WHOIS sem privacidade** num domínio usado para golpe.
+4. **Reincidência pública:** contestou a queda de um domínio anterior com o mesmo e-mail.
+5. **Ostentação:** vídeos, músicas, memes, prints de ganhos, fotos, "julgamentos" gravados.
+6. **Gravação de tela sem cuidado**, expondo pastas, contas e tokens.
+7. **Empresa formal (MEI) ligada ao fundador**, com nome real em cadastro público.
+8. **Bio declarando "fundador da gang"** no GitHub.
+9. **Exposição indireta por parceiros** nas redes.
+10. **Vida pessoal e operação no mesmo ambiente** (mesmo PC, mesmo Google, mesmo Discord).
+
+---
+
+## 6. Lições de defesa
+
+| Problema exposto | Controle recomendado |
 |---|---|
-| Credencial de servidor roubada em PC doméstico | **MFA resistente a phishing** (FIDO2/passkeys), acesso a sistemas críticos só de dispositivo gerenciado (acesso condicional), sessões curtas |
-| Cookie de sessão roubado contorna MFA | Vincular sessão ao dispositivo (token binding / DBSC), reautenticar em ações sensíveis, invalidar sessões quando o IP ou o dispositivo muda |
-| "Painéis" fazendo consultas em massa com credencial legítima | **Detecção de anomalia por volume e padrão de consulta** por usuário, limites de taxa, alertas de horário atípico, **honeytokens** (registros-isca cuja consulta dispara alerta) |
-| Infostealer em máquina de funcionário | Monitorar a presença do domínio corporativo em **logs de infostealer**, forçar troca de senha e revogar sessões quando aparecer |
-| Dependências npm/PyPI maliciosas | Lockfile, `npm ci`, revisão de novas dependências, scanners de supply chain (OSV, Socket, `npm audit signatures`), registro interno com allowlist |
-| Jogos e mods em máquina de trabalho | Política de uso + bloqueio de execução não assinada (AppLocker/WDAC) + EDR |
-| Tokens do Discord e webhooks vazados | Varredura de segredos em repositórios (já existe no Checkup para GitHub) |
-| Comunidades criminosas falando da sua marca/órgão | Monitoramento de menções em Discord/Telegram (threat intel de fonte aberta) |
+| Malware disfarçado de mod passa pelo antivírus por ser só um "downloader" | Bloquear execução de binários não assinados (AppLocker/WDAC), EDR com análise comportamental, não depender só de assinatura |
+| Malware com módulo "AV killer" | Proteção contra adulteração (tamper protection) ativa no antivírus/EDR |
+| Credenciais de sistemas críticos do Judiciário em logs de infostealer | **MFA resistente a phishing** (certificado ICP-Brasil em token, FIDO2), sessão vinculada ao dispositivo, acesso apenas de máquinas gerenciadas |
+| Uso de sessão/credencial legítima para ações de alto impacto | **Dupla validação** de ordens de bloqueio e mandados (vínculo com processo existente, segundo aprovador), **detecção de anomalias** (volume, horário, origem), auditoria com alertas, **registros-isca** que disparam alerta quando consultados |
+| PC doméstico compartilhado com quem baixa mods | Política e conscientização: dispositivo usado para sistemas sensíveis não pode ser o mesmo do jogo; usuário do Windows separado no mínimo |
+| Domínios de golpe registrados facilmente | Denúncia ao registrar e à hospedagem, Google Safe Browsing, Netcraft |
+| Vazamentos governamentais usados em doxxing | Monitorar o próprio domínio/organização em fontes de vazamento e logs de stealer |
 
 ---
 
-## 6. Ideias para o Checkup de Segurança derivadas do caso
+## 7. Ideias para o Checkup de Segurança derivadas do caso
 
-Coerentes com o foco do projeto (autoverificação da própria empresa):
-
-| # | Check | Como implementar | Observação |
+| # | Check | Como implementar | Esforço |
 |---|---|---|---|
-| 1 | **Domínio em logs de infostealer** | API de inteligência de infostealer por domínio (ex.: Hudson Rock tem endpoint OSINT gratuito por domínio; verificar termos de uso) | Mostra quantos funcionários/clientes tiveram o PC infectado. É o vetor exato do caso |
-| 2 | **Dependências maliciosas ou vulneráveis** | Usuário informa um repositório público ou envia `package.json`/`requirements.txt` → consulta na **OSV.dev** (gratuita, sem chave), incluindo avisos `MAL-` de pacotes maliciosos | Cobre o vetor npm da LofyGang |
-| 3 | **Webhooks e tokens do Discord expostos** | Estender `leaked_secrets.py` com padrões de webhook (`discord.com/api/webhooks/…`) e de token de bot | Webhook vazado permite spam/phishing em nome da empresa |
-| 4 | **Guia "PC de casa"** no relatório | Seção em linguagem simples: não instalar cheat/mod/"crack" no computador usado para trabalho, separar usuário do Windows, usar passkey | Fecha a ponte casa → empresa |
-| 5 | **Checklist de MFA resistente a phishing** | Perguntas simples (usa app autenticador? chave física? SMS?) com nota | SMS e código OTP não protegem contra roubo de cookie |
-
-Prioridade sugerida: **2 e 3** (baratos e sem chave de API), depois **1** (maior valor, mas depende de terceiro).
+| 1 | **O que o WHOIS do seu domínio expõe** | Consulta RDAP do próprio domínio e alerta se nome, e-mail ou telefone pessoais aparecem. O caso mostra como o WHOIS abre toda a cadeia | Baixo |
+| 2 | **Dependências maliciosas ou vulneráveis** | `package.json`/`requirements.txt` ou repositório público → **OSV.dev** (gratuita, sem chave), incluindo avisos `MAL-` de pacotes maliciosos | Baixo/médio |
+| 3 | **Tokens e webhooks do Discord expostos** | Estender `app/checks/leaked_secrets.py` com padrões de webhook e de token de bot | Baixo |
+| 4 | **Domínio em logs de infostealer** | API de inteligência de infostealer por domínio (há provedores com endpoint OSINT gratuito; verificar termos) | Médio |
+| 5 | **Seção "computador de casa"** no relatório | Linguagem simples: não instalar mod, cheat ou crack no computador usado para trabalho; usuário separado; passkey | Baixo |
+| 6 | **Relatório de denúncia pronto** | Para domínios "sósia" já detectados: gerar texto com evidências para enviar ao registrar/hospedagem | Médio |
 
 ---
 
 ## Fontes
 
+- Vídeo: "60 dias INFILTRADO no discord dos hackers que HACKEARAM o GOVERNO!", canal Jansen Moreira, YouTube (ID `NZ7bZBIMGOc`), transcrição automática
 - Checkmarx — [LofyGang: software supply chain attackers organized, persistent and operating for over a year](https://checkmarx.com/blog/lofygang-software-supply-chain-attackers-organized-persistent-and-operating-for-over-a-year.md)
 - BleepingComputer — [LofyGang hackers built a credential-stealing enterprise on Discord, NPM](https://www.bleepingcomputer.com/news/security/lofygang-hackers-built-a-credential-stealing-enterprise-on-discord-npm/)
 - SecurityWeek — [LofyGang cybercrime group used 200 malicious NPM packages in supply chain attacks](https://www.securityweek.com/lofygang-cybercrime-group-used-200-malicious-npm-packages-supply-chain-attacks/)
 - The Hacker News — [Brazilian LofyGang resurfaces](https://thehackernews.com/2026/04/brazilian-lofygang-resurfaces-after.html)
 - GBHackers — [LofyStealer targets Minecraft players](https://gbhackers.com/lofystealer-targets-minecraft-players/)
 - JFrog — [LofyGang Returns: From Fake undici to Full System Compromise](https://research.jfrog.com/post/lofygang-returns-a-dual-payload-npm-package/)
-- Canaltech — [Brasileiros são alvo de ataque que tenta roubar credenciais do Discord](https://canaltech.com.br/seguranca/brasileiros-sao-alvo-de-ataque-que-tenta-roubar-credenciais-do-discord-222154/)
