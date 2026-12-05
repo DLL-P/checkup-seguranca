@@ -11,9 +11,12 @@ Métodos de OSINT/engenharia social e ideias de novos checks: veja [docs/OSINT_E
 
 - **Domínio:** SPF / DKIM / DMARC (proteção contra falsificação de e-mail) e validade do certificado SSL do site
 - **IP:** portas sensíveis expostas direto na internet (RDP, SSH, bancos de dados, etc.), com proteção contra varredura de endereços internos/privados
+- **Dados pessoais no WHOIS:** se o registro público do domínio expõe dados pessoais (domínio no CPF de alguém, e-mail pessoal, telefone, endereço) — matéria-prima para golpes direcionados e para sequestro do domínio. Os dados nunca são repetidos por inteiro no relatório (via RDAP, sem chave necessária)
+- **Vencimento do domínio:** alerta quando o registro está para vencer (mesma consulta RDAP)
 - **Domínios "sósia":** variações de erro de digitação do seu domínio já registradas por terceiros (possível golpe de phishing)
 - **Dados vazados:** e-mails do domínio presentes em vazamentos conhecidos (requer `HIBP_API_KEY`)
 - **Chaves vazadas:** chaves/senhas expostas em repositórios públicos do GitHub (requer `GITHUB_TOKEN`)
+- **Dependências do sistema (opcional):** para um repositório público no GitHub, lê `package-lock.json`, `package.json`, `requirements.txt` ou `pyproject.toml` na raiz e consulta a base aberta [OSV.dev](https://osv.dev) — aponta pacotes **maliciosos** conhecidos (🔴) e bibliotecas com falhas de segurança conhecidas (🟡), sem chave necessária
 - **CNPJ (opcional):** situação cadastral da empresa na Receita Federal — dado público, útil também para checar fornecedores (via BrasilAPI, sem chave necessária)
 - **Seu telefone (opcional):** checagem de vazamento de dados — hoje é um *placeholder* (veja nota abaixo)
 - **Número suspeito que te ligou (opcional):** tipo de linha (fixa/móvel/VOIP), como sinal de possível golpe por telefone (requer `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN`)

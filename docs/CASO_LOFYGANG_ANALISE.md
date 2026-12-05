@@ -143,8 +143,8 @@ Depois da operação, **quase tudo sumiu**: servidor, mensagens, vídeo, música
 
 | # | Check | Como implementar | Esforço |
 |---|---|---|---|
-| 1 | **O que o WHOIS do seu domínio expõe** | Consulta RDAP do próprio domínio e alerta se nome, e-mail ou telefone pessoais aparecem. O caso mostra como o WHOIS abre toda a cadeia | Baixo |
-| 2 | **Dependências maliciosas ou vulneráveis** | `package.json`/`requirements.txt` ou repositório público → **OSV.dev** (gratuita, sem chave), incluindo avisos `MAL-` de pacotes maliciosos | Baixo/médio |
+| 1 | ✅ **O que o WHOIS do seu domínio expõe** (implementado: `app/checks/whois_exposure.py`) | Consulta RDAP do próprio domínio e alerta se nome, e-mail ou telefone pessoais aparecem. O caso mostra como o WHOIS abre toda a cadeia | Baixo |
+| 2 | ✅ **Dependências maliciosas ou vulneráveis** (implementado: `app/checks/dependency_audit.py`) | `package.json`/`requirements.txt` ou repositório público → **OSV.dev** (gratuita, sem chave), incluindo avisos `MAL-` de pacotes maliciosos | Baixo/médio |
 | 3 | **Tokens e webhooks do Discord expostos** | Estender `app/checks/leaked_secrets.py` com padrões de webhook e de token de bot | Baixo |
 | 4 | **Domínio em logs de infostealer** | API de inteligência de infostealer por domínio (há provedores com endpoint OSINT gratuito; verificar termos) | Médio |
 | 5 | **Seção "computador de casa"** no relatório | Linguagem simples: não instalar mod, cheat ou crack no computador usado para trabalho; usuário separado; passkey | Baixo |

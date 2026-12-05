@@ -4,16 +4,18 @@ from dataclasses import dataclass
 from .checks import (
     breach_check,
     cnpj_status,
+    dependency_audit,
     domain_dns,
     ip_exposure,
     leaked_secrets,
     phone_breach_check,
     phone_reputation,
     typosquat,
+    whois_exposure,
 )
 from .checks.base import CheckResult, STATUS_WEIGHT
 
-DOMAIN_CHECK_MODULES = [domain_dns, ip_exposure, breach_check, leaked_secrets, typosquat]
+DOMAIN_CHECK_MODULES = [domain_dns, ip_exposure, breach_check, leaked_secrets, typosquat, whois_exposure]
 
 
 @dataclass
@@ -37,6 +39,7 @@ def run_all_checks(
     cnpj: str | None = None,
     own_phone: str | None = None,
     suspicious_phone: str | None = None,
+    repo_url: str | None = None,
 ) -> Report:
     results: list[CheckResult] = []
     # executor.submit avalia os argumentos na hora da chamada (não preguiçosamente
@@ -45,6 +48,7 @@ def run_all_checks(
     jobs.append((cnpj_status.run, cnpj))
     jobs.append((phone_breach_check.run, own_phone))
     jobs.append((phone_reputation.run, suspicious_phone))
+    jobs.append((dependency_audit.run, repo_url))
 
     with ThreadPoolExecutor(max_workers=len(jobs)) as executor:
         futures = [executor.submit(fn, arg) for fn, arg in jobs]
