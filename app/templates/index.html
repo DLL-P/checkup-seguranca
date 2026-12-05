@@ -43,6 +43,10 @@
       <input id="suspicious_phone" name="suspicious_phone" type="text" placeholder="(11) 91234-5678">
       <p class="field-hint">Diferente do campo acima: aqui você digita o número de QUEM te ligou, pra checar sinais de golpe (ex: linha VOIP disfarçada de número local).</p>
 
+      <label for="repo_url">Repositório do sistema da empresa no GitHub (opcional)</label>
+      <input id="repo_url" name="repo_url" type="text" placeholder="github.com/minhaempresa/meu-sistema">
+      <p class="field-hint">Para quem tem um site ou sistema próprio com código público no GitHub: checa se ele usa bibliotecas com falhas conhecidas ou pacotes maliciosos (como os usados por grupos que roubam senhas). Repositórios privados não são acessados.</p>
+
       {% if turnstile_site_key %}
       <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
       {% endif %}

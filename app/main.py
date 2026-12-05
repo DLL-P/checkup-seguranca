@@ -65,6 +65,7 @@ async def check(
     cnpj: str = Form(""),
     own_phone: str = Form(""),
     suspicious_phone: str = Form(""),
+    repo_url: str = Form(""),
     cf_turnstile_response: str = Form("", alias="cf-turnstile-response"),
 ):
     if not captcha.verify(cf_turnstile_response, request.client.host if request.client else None):
@@ -105,6 +106,7 @@ async def check(
         cnpj=cnpj.strip() or None,
         own_phone=own_phone.strip() or None,
         suspicious_phone=suspicious_phone.strip() or None,
+        repo_url=repo_url.strip() or None,
     )
     abuse_guard.mark_domain_checked(clean)
     return templates.TemplateResponse("report.html", {"request": request, "report": report})
