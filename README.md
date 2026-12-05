@@ -5,6 +5,7 @@ No ar em **[checkupseguro.fly.dev](https://checkupseguro.fly.dev/)**.
 Serviço gratuito e sem fins lucrativos oferecido pela [Nebula Host](https://nebulahost.com.br) para a comunidade — diagnóstico de segurança simples e sem jargão técnico, pensado para qualquer pessoa usar (não só quem é de TI).
 
 Contexto completo do produto, casos de uso e roadmap: veja [ANALISE_CIBERSEGURANCA_PME.md](ANALISE_CIBERSEGURANCA_PME.md).
+Métodos de OSINT/engenharia social e ideias de novos checks: veja [docs/OSINT_ENGENHARIA_SOCIAL_METODOS.md](docs/OSINT_ENGENHARIA_SOCIAL_METODOS.md).
 
 ## O que ele verifica hoje (v1)
 
